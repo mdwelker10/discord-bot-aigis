@@ -1,4 +1,4 @@
-FROM arm64v8/node:22.23.4-bookworm-slim
+FROM arm64v8/node:26.13.0-trixie-slim
 
 WORKDIR /app
 RUN mkdir temp

@@ -4,6 +4,7 @@ const path = require('path');
 const db = require('../database/db.js');
 const axios = require('axios');
 const AigisError = require('./AigisError.js');
+const { spawn } = require("child_process");
 
 /** Will clean the temp directory if the number of files is greater than config.get('TEMP_MAX_LENGTH') */
 exports.cleanTemp = () => {
@@ -121,7 +122,30 @@ exports.checkPermission = async (guildMember, guildConfig, field_name) => {
   }
 }
 
-/** Convert a number to a string with commans. Works with BigNumber objects */
+/** Convert a number to a string with commas. Works with BigNumber objects */
 exports.numberToString = (num) => {
   return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); //copilot magic idk what this is but it works
+}
+
+exports.runCommand = (command, args) => {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args);
+    let stdout = '';
+    let stderr = '';
+
+    child.stdout.on('data', data => {
+      stdout += data;
+    });
+    child.stderr.on('data', data => {
+      stderr += data;
+    });
+    child.on('error', reject);
+    child.on('close', code => {
+      if (code === 0) {
+        resolve(stdout);
+      } else {
+        reject(new Error(stderr));
+      }
+    });
+  });
 }

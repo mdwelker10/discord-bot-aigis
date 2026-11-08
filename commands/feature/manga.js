@@ -21,7 +21,6 @@ const websites = {
   mangapill: require('../../command_helpers/manga/mangapill'),
   mangakakalot: require('../../command_helpers/manga/mangakakalot'),
   manganato: require('../../command_helpers/manga/manganato'),
-  mangaplus: require('../../command_helpers/manga/mangaplus'),
   weebcentral: require('../../command_helpers/manga/weebcentral'),
 }
 
@@ -152,7 +151,6 @@ module.exports = {
             { name: 'Mangapill', value: websites['mangapill'].getIdHelpString() },
             { name: 'Mangakakalot', value: websites['mangakakalot'].getIdHelpString() },
             { name: 'Manganato', value: websites['manganato'].getIdHelpString() },
-            { name: 'Mangaplus', value: websites['mangaplus'].getIdHelpString() },
             { name: 'WeebCentral', value: websites['weebcentral'].getIdHelpString() }
           )
           .setTimestamp();
@@ -181,7 +179,6 @@ module.exports = {
             { name: 'Mangapill', value: "Does not have 18+ Manga." },
             { name: 'Mangakakalot', value: "Content rating cannot be determined." },
             { name: 'Manganato', value: "Content rating cannot be determined." },
-            { name: 'Mangaplus', value: "Does not have 18+ Manga." },
             { name: 'WeebCentral', value: "Content rating can be determined (contains either `Adult` or `Hentai` tag)." }
           )
           .setTimestamp();
@@ -370,10 +367,6 @@ function parseID(id) {
   //manganato
   if (id.includes('nato') && id.split('nato-').length === 2) {
     return 'manganato';
-  }
-  //mangaplus
-  if (id.length === 6 && !isNaN(id)) {
-    return 'mangaplus';
   }
   //weebcentral
   if (id.length === 26) {

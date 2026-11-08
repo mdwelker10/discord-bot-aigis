@@ -29,9 +29,6 @@ exports.startServer = async () => {
   await redisClient.connect();
   console.info('Redis client connected for session storage');
 
-  app.use(express.static(config.get('DOWNLOAD_PATH')));
-  app.use(express.static(path.join(__dirname, 'static')));
-
   // Configure session with Redis store
   app.use(session({
     store: new RedisStore({ client: redisClient }),
@@ -47,13 +44,23 @@ exports.startServer = async () => {
     }
   }));
 
+  app.use(express.static(path.join(__dirname, 'static')));
+
   //set up discord oauth
   app.get("/callback", async (req, res) => {
     const code = req.query.code;
-    if (!code)
-      return res.status(400).send("No code provided");
+    if (typeof code !== "string" || !code)
+      return res.status(400).send("No valid code provided");
 
     try {
+      const expectedState = req.session.oauthState;
+      const stateExpiresAt = req.session.oauthStateExpiresAt;
+      const state = req.query.state;
+      if (typeof state !== "string" || typeof expectedState !== "string" || state !== expectedState || Date.now() > stateExpiresAt)
+        return res.status(400).send("Invalid or expired login request. Please start login again.");
+      delete req.session.oauthState;
+      delete req.session.oauthStateExpiresAt;
+
       const tokenResponse = await fetch("https://discord.com/api/oauth2/token", {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -66,7 +73,6 @@ exports.startServer = async () => {
           scope: "identify"
         }),
       });
-
       const tokenData = await tokenResponse.json();
       if (tokenData.error)
         return res.status(400).json(tokenData);
@@ -78,13 +84,18 @@ exports.startServer = async () => {
         headers: { Authorization: `${tokenType} ${accessToken}` },
       });
 
+      const returnTo = req.session.returnTo || "/";
+      delete req.session.returnTo;
+
       const user = await userResponse.json();
+      if (!userResponse.ok) {
+        return res.status(502).send('Could not verify your Discord account. Please try again.');
+      }
+
       req.session.user = user;
       console.info(`User ${user.username} authenticated via Discord OAuth.`);
-      const redirectTo = req.session.returnTo || "/";
-      delete req.session.returnTo;
       req.session.save(() => {
-        res.redirect(redirectTo);
+        res.redirect(returnTo);
       });
     } catch (err) {
       console.error(err);

@@ -3,9 +3,8 @@ const { SlashCommandBuilder, EmbedBuilder, hyperlink } = require("discord.js");
 const { promisify } = require("util");
 const AigisError = require("../../utils/AigisError");
 const config = require("../../utils/config");
-const { cleanDownloads } = require("../../utils/utils");
+const { cleanDownloads, runCommand } = require("../../utils/utils");
 const crypto = require("crypto");
-const { DateTime } = require("luxon");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -49,7 +48,6 @@ module.exports = {
     try {
       const subcommand = interaction.options.getSubcommand();
       const username = interaction.user.displayName;
-      const estMidnight = DateTime.now().setZone("America/New_York").startOf("day");
       if (subcommand === "help") { //help command
         let desc = `Here is some guidance on how to use the download command ${username}-san. It is much easier than finding an advertisement filled website to use.\n\n`;
         desc += `The command simply uses ${hyperlink("yt-dlp", 'https://github.com/yt-dlp/yt-dlp')} to download the video from the URL provided. It supports many kinds of files `;
@@ -74,7 +72,7 @@ module.exports = {
       } else { //video download command
         const audioOnly = interaction.options.getBoolean("audio-only") ?? false;
         const url = interaction.options.getString("url");
-        let ext = interaction.options.getString("ext") ?? audioOnly ? "mp3_a" : "mp4_v";
+        let ext = interaction.options.getString("ext") ?? (audioOnly ? "mp3_a" : "mp4_v");
         //check extension can be used for video/audio
         if (audioOnly && ext.split("_")[1] != "a") {
           return await interaction.editReply(`${username}-san, you have indicated to extract audio, but have provided a video extension. Please specify whether you want a video or audio.`);
@@ -117,16 +115,15 @@ module.exports = {
 //returns array of file names
 async function downloadFiles(url, audioOnly, ext) {
   try {
-    const execPromise = promisify(exec);
     const filename = crypto.randomBytes(16).toString('hex');
     cleanDownloads();
-    let command = '';
+    let commandArgs = '';
     if (audioOnly) {
-      command = `yt-dlp -x --audio-format ${ext} -o "${config.get('DOWNLOAD_PATH')}/${filename}_%(autonumber)s_audio.%(ext)s" --print after_move:filename --max-filesize 2G "${url}"`
+      commandArgs = ['-x', '--audio-format', ext, '-o', `${config.get('DOWNLOAD_PATH')}/${filename}_%(autonumber)s_audio.%(ext)s`, '--print', 'after_move:filepath', '--max-filesize', '2G', '--socket-timeout', '60', '--remux-video', ext, '--ies', 'default', url];
     } else {
-      command = `yt-dlp --merge-output-format ${ext} -o "${config.get('DOWNLOAD_PATH')}/${filename}%(autonumber)s_video.%(ext)s" --print after_move:filename --max-filesize 2G "${url}"`
+      commandArgs = ['--merge-output-format', ext, '-o', `${config.get('DOWNLOAD_PATH')}/${filename}%(autonumber)s_video.%(ext)s`, '--print', 'after_move:filepath', '--max-filesize', '2G', '--socket-timeout', '60', '--remux-video', ext, '--ies', 'default', url];
     }
-    const { stdout } = await execPromise(command);
+    const stdout = await runCommand('yt-dlp', commandArgs);
     let files = stdout.trim().split("\n");
     files.forEach((f, idx) => {
       files[idx] = f.split("downloads/")[1];

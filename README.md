@@ -188,7 +188,6 @@ Here is a full list of the supported websites and whether their content rating c
 - [Mangapill](https://mangapill.com/) - Does not host age restricted manga.
 - [Mangakakalot](https://mangakakalot.gg/) - Content rating cannot be determined. All manga marked as age restricted.
 - [Manganato](https://manganato.gg/) - Content rating cannot be determined. All manga marked as age restricted.
-- [Mangaplus](https://mangaplus.shueisha.co.jp/updates) - Does not host age restricted manga.
 - [WeebCentral](https://weebcentral.com/) - Content rating can be determined*
 
 \* WeebCentral is not consistent with it's age rating system, and while some are marked 18+, I cannot programatically tell which ones those are. Due to this, all WeebCentral manga with either the `Hentai` or `Adult` tags are marked as age restricted to be safe.
