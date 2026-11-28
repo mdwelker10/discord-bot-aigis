@@ -3,7 +3,7 @@
 A multi-purpose Discord bot I made for fun because I like programming and I like Persona. She just does a bunch of silly things I thought would be neat to implement and perhaps useful too. And yes, Aigis will address you with the "-san" honorific.
 <br>
 <br>
-You can join [the "official" Aigis Discord support server](https://discord.gg/CQyQYXBtca) for questions or feature requests. If you want to hang out and have more casual chats you can join [a different discord server](https://discord.com/invite/hpyeSZ4XCU) I am more active in. That is where I use Aigis' functionality.
+For questions about Aigis, you can message me on Discord (username `trashpanda70`). You can also join a hangout Discord server I have squatters rights in as a mod that's basically my server [here](https://discord.com/invite/hpyeSZ4XCU) to chat, hang out, or ask Aigis related questions
 <br>
 <br>
 To get information on what data Aigis stores, and how to remove your server's data from her database, check out the documentation for the [purge command](https://github.com/mdwelker10/discord-bot-aigis/blob/main/README-Data.md).
