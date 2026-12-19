@@ -1,4 +1,4 @@
-FROM node:26.13.0-trixie-slim
+FROM node:26.15.1-trixie-slim
 
 WORKDIR /app
 RUN mkdir temp
