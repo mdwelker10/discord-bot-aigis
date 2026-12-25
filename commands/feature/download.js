@@ -1,6 +1,4 @@
-const { exec } = require("child_process");
 const { SlashCommandBuilder, EmbedBuilder, hyperlink } = require("discord.js");
-const { promisify } = require("util");
 const AigisError = require("../../utils/AigisError");
 const config = require("../../utils/config");
 const { cleanDownloads, runCommand } = require("../../utils/utils");
@@ -71,7 +69,16 @@ module.exports = {
         return await interaction.editReply({ embeds: [embed] });
       } else { //video download command
         const audioOnly = interaction.options.getBoolean("audio-only") ?? false;
-        const url = interaction.options.getString("url");
+        const url = interaction.options.getString("url").trim();
+        let parsedUrl;
+        try {
+          parsedUrl = new URL(url);
+        } catch {
+          return await interaction.editReply(`${username}-san, please provide a valid http or https URL.`);
+        }
+        if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+          return await interaction.editReply(`${username}-san, only http and https URLs are supported.`);
+        }
         let ext = interaction.options.getString("ext") ?? (audioOnly ? "mp3_a" : "mp4_v");
         //check extension can be used for video/audio
         if (audioOnly && ext.split("_")[1] != "a") {
@@ -119,9 +126,9 @@ async function downloadFiles(url, audioOnly, ext) {
     cleanDownloads();
     let commandArgs = '';
     if (audioOnly) {
-      commandArgs = ['-x', '--audio-format', ext, '-o', `${config.get('DOWNLOAD_PATH')}/${filename}_%(autonumber)s_audio.%(ext)s`, '--print', 'after_move:filepath', '--max-filesize', '2G', '--socket-timeout', '60', '--remux-video', ext, '--ies', 'default', url];
+      commandArgs = ['-x', '--audio-format', ext, '-o', `${config.get('DOWNLOAD_PATH')}/${filename}_%(autonumber)s_audio.%(ext)s`, '--print', 'after_move:filepath', '--max-filesize', '2G', '--socket-timeout', '60', '--remux-video', ext, '--ies', 'default,-generic', '--', url];
     } else {
-      commandArgs = ['--merge-output-format', ext, '-o', `${config.get('DOWNLOAD_PATH')}/${filename}%(autonumber)s_video.%(ext)s`, '--print', 'after_move:filepath', '--max-filesize', '2G', '--socket-timeout', '60', '--remux-video', ext, '--ies', 'default', url];
+      commandArgs = ['--merge-output-format', ext, '-o', `${config.get('DOWNLOAD_PATH')}/${filename}%(autonumber)s_video.%(ext)s`, '--print', 'after_move:filepath', '--max-filesize', '2G', '--socket-timeout', '60', '--remux-video', ext, '--ies', 'default,-generic', '--', url];
     }
     const stdout = await runCommand('yt-dlp', commandArgs);
     let files = stdout.trim().split("\n");

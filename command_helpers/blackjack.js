@@ -149,7 +149,7 @@ exports.quit = async (userId) => {
 
 exports.placeBet = async (guildId, userId, amount) => {
   let game = games.get(userId);
-  if (!game || !game.guildId == guildId) {
+  if (!game || game.guildId !== guildId) {
     //can set bet even if no game in progress
     const ret = await db.updateOne(config.get('DB_NAME'), 'vt', { user_id: userId, guild_id: guildId }, { $set: { bet: amount } });
     if (ret == 0) {

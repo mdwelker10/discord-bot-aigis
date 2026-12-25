@@ -11,7 +11,10 @@ exports.initQueue = async (client) => {
       const { channel, message, user } = job.data;
       const ch = client.channels.cache.get(channel);
       console.info(`Sending reminder to ${user} in channel ${channel}: ${message}`);
-      return ch.send(`<@${user}>-san, you asked me to remind you: ${message}`);
+      return ch.send({
+        content: `<@${user}>-san, you asked me to remind you: ${message}`,
+        allowedMentions: { parse: [], users: [user] }
+      });
     } catch (err) {
       console.error(`Error processing reminder job: ${err}`);
     }

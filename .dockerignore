@@ -15,6 +15,7 @@ npm-debug.log*
 
 # Scripts
 *.sh
+scripts/
 
 # Docker
 dockerfile*
@@ -28,6 +29,9 @@ assets/images/*.*
 data/
 downloads/
 logs/
-.env
 .env.sample
-scripts/
+
+# Secrets
+*.env
+*.pem
+*.key
